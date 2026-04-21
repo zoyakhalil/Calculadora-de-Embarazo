@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Embarazo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:    #e8a0b4;
+    --rose-dk: #c96e8a;
+    --blush:   #fce8ef;
+    --cream:   #fdf6f0;
+    --sage:    #b5c9b7;
+    --sage-dk: #7a9e7e;
+    --plum:    #7c4d6e;
+    --text:    #3d2535;
+    --muted:   #9a7585;
+    --white:   #ffffff;
+    --shadow:  0 8px 40px rgba(124,77,110,0.12);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Decorative blobs ── */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--rose), transparent 70%);
+    top: -200px; right: -150px;
+  }
+  body::after {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, var(--sage), transparent 70%);
+    bottom: -150px; left: -100px;
+  }
+
+  /* ── Header ── */
+  header {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+  }
+  header .icon {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--plum);
+    line-height: 1.2;
+  }
+  header h1 em { color: var(--rose-dk); font-style: italic; }
+  header p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Main container ── */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.25rem 4rem;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 2.5rem 2.5rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--blush);
+    border-radius: 50px;
+    padding: 5px;
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    border-radius: 50px;
+    padding: 0.6rem 0.5rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.25s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--white);
+    color: var(--plum);
+    box-shadow: 0 2px 12px rgba(124,77,110,0.15);
+  }
+  .tab-btn:hover:not(.active) { color: var(--plum); }
+
+  /* ── Form groups ── */
+  .form-group { margin-bottom: 1.4rem; }
+  label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--plum);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  label span { font-weight: 400; text-transform: none; color: var(--muted); font-size: 0.82rem; }
+  input[type="date"], input[type="number"], select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #f0dde6;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    background: var(--blush);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  input[type="date"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--rose-dk);
+    box-shadow: 0 0 0 4px rgba(201,110,138,0.12);
+    background: #fff;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width: 540px) { .row { grid-template-columns: 1fr; } }
+
+  /* ── Button ── */
+  .btn-calc {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--rose-dk), var(--plum));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: opacity 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+  }
+  .btn-calc:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-calc:active { transform: translateY(0); }
+
+  /* ── Results ── */
+  #results { display: none; }
+  #results.show { display: block; animation: fadeUp 0.5s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 1.8rem;
+  }
+  .result-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--plum);
+    margin-bottom: 0.3rem;
+  }
+  .result-header p { color: var(--muted); font-size: 0.92rem; }
+
+  /* Big due date highlight */
+  .due-date-box {
+    background: linear-gradient(135deg, #fce8ef, #f7d6e0);
+    border: 2px solid var(--rose);
+    border-radius: 18px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .due-date-box .label {
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--rose-dk); text-transform: uppercase; margin-bottom: 0.3rem;
+  }
+  .due-date-box .date {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; color: var(--plum); font-weight: 700;
+  }
+  .due-date-box .sub { color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  @media(max-width:540px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+  .stat-box {
+    background: var(--blush);
+    border-radius: 14px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .stat-box .s-icon { font-size: 1.4rem; margin-bottom: 0.2rem; }
+  .stat-box .s-val  { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--plum); font-weight: 700; }
+  .stat-box .s-lbl  { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* Progress bar */
+  .progress-section { margin-bottom: 1.5rem; }
+  .progress-section h3 {
+    font-size: 0.85rem; font-weight: 700; color: var(--plum);
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.8rem;
+  }
+  .prog-bar-wrap {
+    background: var(--blush);
+    border-radius: 50px;
+    height: 14px;
+    overflow: hidden;
+    margin-bottom: 0.4rem;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--rose), var(--rose-dk));
+    transition: width 1s ease;
+  }
+  .prog-labels {
+    display: flex; justify-content: space-between;
+    font-size: 0.78rem; color: var(--muted);
+  }
+
+  /* Trimester timeline */
+  .trimester-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .trimester-box {
+    border-radius: 14px;
+    padding: 0.9rem;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  .trimester-box.t1 { background: #fce8ef; border-color: #f5c6d6; }
+  .trimester-box.t2 { background: #e8f5e9; border-color: #b5c9b7; }
+  .trimester-box.t3 { background: #e8eaf6; border-color: #c5cae9; }
+  .trimester-box.active-trim { box-shadow: 0 4px 18px rgba(124,77,110,0.2); transform: translateY(-2px); }
+  .trimester-box .t-name { font-weight: 700; font-size: 0.85rem; color: var(--plum); margin-bottom: 0.2rem; }
+  .trimester-box .t-weeks { font-size: 0.78rem; color: var(--muted); }
+  .trimester-box .t-badge {
+    display: inline-block;
+    background: var(--plum);
+    color: #fff;
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-top: 0.3rem;
+  }
+
+  /* Key dates */
+  .key-dates h3 {
+    font-size: 0.85rem; font-weight: 700; color: var(--plum);
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 0.8rem;
+  }
+  .date-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid #f5e8ee;
+  }
+  .date-row:last-child { border-bottom: none; }
+  .date-row .d-icon { font-size: 1.2rem; flex-shrink: 0; width: 2rem; text-align: center; }
+  .date-row .d-info { flex: 1; }
+  .date-row .d-label { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+  .date-row .d-date  { font-size: 0.82rem; color: var(--muted); }
+  .date-row .d-date strong { color: var(--rose-dk); }
+
+  /* Baby size */
+  .baby-size {
+    background: linear-gradient(135deg, #e8f5e9, #dcedc8);
+    border-radius: 18px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .baby-size .b-emoji { font-size: 2.5rem; }
+  .baby-size .b-text .b-week { font-weight: 700; font-size: 0.82rem; color: var(--sage-dk); text-transform: uppercase; letter-spacing: 0.05em; }
+  .baby-size .b-text .b-desc { font-size: 1rem; color: var(--text); font-weight: 600; }
+  .baby-size .b-text .b-size { font-size: 0.85rem; color: var(--muted); }
+
+  /* Tip box */
+  .tip-box {
+    background: var(--blush);
+    border-left: 4px solid var(--rose-dk);
+    border-radius: 0 12px 12px 0;
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .tip-box strong { color: var(--plum); }
+
+  /* Footer */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  /* Hidden panes */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Input helpers */
+  .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }
+
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a7585' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="icon">🤰</span>
+  <h1>Calculadora de <em>Embarazo</em></h1>
+  <p>Fecha probable de parto · Semanas · Trimestre · Hitos</p>
+</header>
+
+<div class="container">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('fum')">Por Última Regla</button>
+      <button class="tab-btn" onclick="switchTab('eco')">Por Ecografía</button>
+      <button class="tab-btn" onclick="switchTab('fec')">Por Concepción</button>
+    </div>
+
+    <!-- Tab: Última Menstruación -->
+    <div class="tab-pane active" id="pane-fum">
+      <div class="form-group">
+        <label>Fecha de la última regla <span>(Primer día)</span></label>
+        <input type="date" id="fum-date" max="">
+        <p class="hint">El primer día de tu último período menstrual.</p>
+      </div>
+      <div class="form-group">
+        <label>Duración del ciclo <span>(días)</span></label>
+        <input type="number" id="fum-cycle" value="28" min="21" max="45">
+        <p class="hint">La duración promedio de tu ciclo menstrual (por defecto: 28 días).</p>
+      </div>
+    </div>
+
+    <!-- Tab: Ecografía -->
+    <div class="tab-pane" id="pane-eco">
+      <div class="form-group">
+        <label>Fecha de la ecografía</label>
+        <input type="date" id="eco-date" max="">
+      </div>
+      <div class="row">
+        <div class="form-group">
+          <label>Semanas</label>
+          <input type="number" id="eco-weeks" min="4" max="40" placeholder="ej. 12">
+        </div>
+        <div class="form-group">
+          <label>Días</label>
+          <input type="number" id="eco-days" min="0" max="6" placeholder="ej. 3">
+        </div>
+      </div>
+      <p class="hint" style="margin-top:-0.5rem">Introduce las semanas y días que indicó el médico en la ecografía.</p>
+    </div>
+
+    <!-- Tab: Fecha de Concepción -->
+    <div class="tab-pane" id="pane-fec">
+      <div class="form-group">
+        <label>Fecha aproximada de concepción</label>
+        <input type="date" id="fec-date" max="">
+        <p class="hint">La fecha en que ocurrió o pudo haber ocurrido la concepción.</p>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calculate()">✨ Calcular mi embarazo</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div class="card">
+      <div class="result-header">
+        <h2>🌸 Resultados de tu Embarazo</h2>
+        <p id="res-subtitle">Calculado con la fecha de la última regla</p>
+      </div>
+
+      <!-- Due date big box -->
+      <div class="due-date-box">
+        <div class="label">📅 Fecha Probable de Parto</div>
+        <div class="date" id="res-due-date">—</div>
+        <div class="sub" id="res-due-sub">—</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="s-icon">🗓</div>
+          <div class="s-val" id="res-weeks">—</div>
+          <div class="s-lbl">Semanas</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-icon">📆</div>
+          <div class="s-val" id="res-days">—</div>
+          <div class="s-lbl">Días totales</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-icon">⏳</div>
+          <div class="s-val" id="res-remaining">—</div>
+          <div class="s-lbl">Días restantes</div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="progress-section">
+        <h3>🌿 Progreso del Embarazo</h3>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar-fill" id="prog-fill" style="width:0%"></div>
+        </div>
+        <div class="prog-labels">
+          <span>Semana 1</span>
+          <span id="prog-label">—% completado</span>
+          <span>Semana 40</span>
+        </div>
+      </div>
+
+      <!-- Trimesters -->
+      <div class="trimester-row">
+        <div class="trimester-box t1" id="trim-1">
+          <div class="t-name">1er Trimestre</div>
+          <div class="t-weeks">Semanas 1–13</div>
+        </div>
+        <div class="trimester-box t2" id="trim-2">
+          <div class="t-name">2do Trimestre</div>
+          <div class="t-weeks">Semanas 14–27</div>
+        </div>
+        <div class="trimester-box t3" id="trim-3">
+          <div class="t-name">3er Trimestre</div>
+          <div class="t-weeks">Semanas 28–40</div>
+        </div>
+      </div>
+
+      <!-- Baby size -->
+      <div class="baby-size" id="baby-size-box">
+        <div class="b-emoji" id="baby-emoji">🫘</div>
+        <div class="b-text">
+          <div class="b-week" id="baby-week-label">Semana actual</div>
+          <div class="b-desc" id="baby-desc">—</div>
+          <div class="b-size" id="baby-size-desc">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key dates card -->
+    <div class="card">
+      <div class="key-dates">
+        <h3>📌 Fechas Clave de tu Embarazo</h3>
+        <div class="date-row">
+          <div class="d-icon">🟢</div>
+          <div class="d-info">
+            <div class="d-label">Inicio del embarazo (FUM)</div>
+            <div class="d-date" id="kd-start">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">💉</div>
+          <div class="d-info">
+            <div class="d-label">Ecografía del 1er trimestre</div>
+            <div class="d-date" id="kd-eco1">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">🧬</div>
+          <div class="d-info">
+            <div class="d-label">Inicio 2do trimestre</div>
+            <div class="d-date" id="kd-t2">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">👶</div>
+          <div class="d-info">
+            <div class="d-label">Ecografía morfológica (semana 20)</div>
+            <div class="d-date" id="kd-morfo">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">🌟</div>
+          <div class="d-info">
+            <div class="d-label">Inicio 3er trimestre</div>
+            <div class="d-date" id="kd-t3">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">🏁</div>
+          <div class="d-info">
+            <div class="d-label">Embarazo a término (semana 37)</div>
+            <div class="d-date" id="kd-term">—</div>
+          </div>
+        </div>
+        <div class="date-row">
+          <div class="d-icon">🎉</div>
+          <div class="d-info">
+            <div class="d-label">Fecha probable de parto</div>
+            <div class="d-date" id="kd-due">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tip-box">
+        <strong>💡 Recuerda:</strong> La fecha probable de parto es una estimación. Solo el 5% de los bebés nacen exactamente en esa fecha. Un embarazo de 37 a 42 semanas se considera a término.
+      </div>
+    </div>
+
+  </div><!-- /results -->
+</div><!-- /container -->
+
+<footer>
+  <p>⚕️ Esta calculadora es orientativa. Consulta siempre a tu médico o matrona.</p>
+  <p style="margin-top:0.3rem">© 2025 Calculadora de Embarazo · Con ❤️ para futuros padres</p>
+</footer>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_CORTOS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIAS_SEM = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+
+function fmtDate(d) {
+  return `${DIAS_SEM[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+}
+function fmtShort(d) {
+  return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]} ${d.getFullYear()}`;
+}
+function addDays(d, n) {
+  const r = new Date(d); r.setDate(r.getDate() + n); return r;
+}
+function addWeeks(d, w) { return addDays(d, w * 7); }
+function diffDays(a, b) { return Math.floor((b - a) / 86400000); }
+
+// Set max date for all date inputs to today
+const today = new Date();
+const todayStr = today.toISOString().split('T')[0];
+document.querySelectorAll('input[type="date"]').forEach(i => i.setAttribute('max', todayStr));
+
+// ── Baby size data ────────────────────────────────────────
+const BABY = [
+  { w:4,  e:'🫘', d:'Semilla de amapola',     s:'~2 mm' },
+  { w:5,  e:'🫚', d:'Semilla de sésamo',       s:'~3 mm' },
+  { w:6,  e:'🫛', d:'Lenteja',                 s:'~6 mm' },
+  { w:7,  e:'🫐', d:'Arándano',                s:'~1 cm' },
+  { w:8,  e:'🍇', d:'Uva',                     s:'~1.6 cm' },
+  { w:9,  e:'🍒', d:'Cereza',                  s:'~2.3 cm' },
+  { w:10, e:'🫒', d:'Aceituna',                s:'~3 cm' },
+  { w:11, e:'🍓', d:'Fresa',                   s:'~4 cm' },
+  { w:12, e:'🍋', d:'Lima',                    s:'~5.5 cm' },
+  { w:13, e:'🍑', d:'Melocotón',               s:'~7 cm' },
+  { w:14, e:'🍊', d:'Naranja',                 s:'~8.5 cm' },
+  { w:15, e:'🍎', d:'Manzana',                 s:'~10 cm' },
+  { w:16, e:'🥑', d:'Aguacate',               s:'~11.5 cm' },
+  { w:17, e:'🍐', d:'Pera',                   s:'~13 cm' },
+  { w:18, e:'🫑', d:'Pimiento',               s:'~14 cm' },
+  { w:19, e:'🥭', d:'Mango',                  s:'~15 cm' },
+  { w:20, e:'🍌', d:'Plátano',                s:'~16.5 cm' },
+  { w:21, e:'🥕', d:'Zanahoria',              s:'~18 cm' },
+  { w:22, e:'🌽', d:'Mazorca de maíz',        s:'~19 cm' },
+  { w:23, e:'🍆', d:'Berenjena',              s:'~20 cm' },
+  { w:24, e:'🌽', d:'Mazorca grande',         s:'~21 cm' },
+  { w:25, e:'🥦', d:'Brócoli',               s:'~22 cm' },
+  { w:26, e:'🥒', d:'Pepino',                s:'~23 cm' },
+  { w:27, e:'🧅', d:'Coliflor',              s:'~24 cm' },
+  { w:28, e:'🫑', d:'Pimiento grande',        s:'~25 cm' },
+  { w:29, e:'🎃', d:'Calabaza pequeña',       s:'~26 cm' },
+  { w:30, e:'🥬', d:'Col rizada',            s:'~27 cm' },
+  { w:31, e:'🥥', d:'Coco',                  s:'~28 cm' },
+  { w:32, e:'🍍', d:'Piña',                  s:'~29 cm' },
+  { w:33, e:'🍈', d:'Melón cantalupo',       s:'~30 cm' },
+  { w:34, e:'🎃', d:'Calabaza mediana',       s:'~32 cm' },
+  { w:35, e:'🍉', d:'Sandía pequeña',        s:'~33 cm' },
+  { w:36, e:'🥗', d:'Lechuga romana entera', s:'~34 cm' },
+  { w:37, e:'🍉', d:'Sandía mediana',        s:'~35 cm' },
+  { w:38, e:'🎉', d:'¡Casi listo!',          s:'~36–37 cm' },
+  { w:39, e:'👶', d:'Bebé casi a término',   s:'~37–38 cm' },
+  { w:40, e:'🌟', d:'¡Bebé a término!',      s:'~38–50 cm' },
+];
+
+function getBabyInfo(weeks) {
+  const clamped = Math.max(4, Math.min(40, weeks));
+  for (let i = BABY.length - 1; i >= 0; i--) {
+    if (BABY[i].w <= clamped) return BABY[i];
+  }
+  return BABY[0];
+}
+
+// ── Tips per trimester ────────────────────────────────────
+const TIPS = [
+  '💊 Toma ácido fólico y vitaminas prenatales. Evita el alcohol y el tabaco. El primer trimestre es crucial para el desarrollo del sistema nervioso.',
+  '🏃‍♀️ El segundo trimestre suele ser el más cómodo. Aprovecha para el ejercicio moderado, la ecografía morfológica y preparar el hogar.',
+  '🛏️ Descansa, prepara el bolso del hospital y asiste a las clases de preparación al parto. Tu bebé ya casi está listo para nacer.',
+];
+
+// ── Tab switching ─────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── Main calculation ──────────────────────────────────────
+function calculate() {
+  let lmp; // Last menstrual period equivalent
+  const activePane = document.querySelector('.tab-pane.active').id;
+
+  if (activePane === 'pane-fum') {
+    const d = document.getElementById('fum-date').value;
+    const c = parseInt(document.getElementById('fum-cycle').value) || 28;
+    if (!d) { alert('Por favor introduce la fecha de la última regla.'); return; }
+    lmp = new Date(d);
+    // Adjust for cycle length difference from 28
+    lmp = addDays(lmp, -(c - 28));
+
+  } else if (activePane === 'pane-eco') {
+    const d = document.getElementById('eco-date').value;
+    const w = parseInt(document.getElementById('eco-weeks').value);
+    const dy = parseInt(document.getElementById('eco-days').value) || 0;
+    if (!d || isNaN(w)) { alert('Por favor introduce la fecha de ecografía y las semanas.'); return; }
+    const ecoDate = new Date(d);
+    const totalDaysPregnant = w * 7 + dy;
+    lmp = addDays(ecoDate, -totalDaysPregnant);
+
+  } else {
+    const d = document.getElementById('fec-date').value;
+    if (!d) { alert('Por favor introduce la fecha de concepción.'); return; }
+    // Conception is ~14 days after LMP
+    lmp = addDays(new Date(d), -14);
+  }
+
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  if (lmp > now) { alert('La fecha introducida no puede ser futura.'); return; }
+
+  const dueDate = addDays(lmp, 280); // Naegele's rule: 280 days = 40 weeks
+  const daysPreg = diffDays(lmp, now);
+  const weeksPreg = Math.floor(daysPreg / 7);
+  const daysExtra = daysPreg % 7;
+  const daysRemaining = diffDays(now, dueDate);
+  const pct = Math.min(100, Math.round((daysPreg / 280) * 100));
+
+  // Trimester
+  let trimester = 1;
+  if (weeksPreg >= 14 && weeksPreg < 28) trimester = 2;
+  if (weeksPreg >= 28) trimester = 3;
+
+  // ── Render ──────────────────────────────────────────────
+  document.getElementById('res-subtitle').textContent =
+    activePane === 'pane-fum' ? 'Calculado por fecha de última regla' :
+    activePane === 'pane-eco' ? 'Calculado por ecografía' :
+    'Calculado por fecha de concepción';
+
+  document.getElementById('res-due-date').textContent = fmtDate(dueDate);
+  document.getElementById('res-due-sub').textContent =
+    daysRemaining > 0
+      ? `Quedan aproximadamente ${daysRemaining} días (${Math.ceil(daysRemaining/7)} semanas)`
+      : daysRemaining === 0
+      ? '¡Hoy es tu fecha probable de parto!'
+      : `Llevas ${Math.abs(daysRemaining)} días más allá de la fecha probable`;
+
+  document.getElementById('res-weeks').textContent = `${weeksPreg}+${daysExtra}`;
+  document.getElementById('res-days').textContent = daysPreg;
+  document.getElementById('res-remaining').textContent = Math.max(0, daysRemaining);
+
+  // Progress
+  setTimeout(() => {
+    document.getElementById('prog-fill').style.width = pct + '%';
+  }, 100);
+  document.getElementById('prog-label').textContent = `${pct}% completado`;
+
+  // Trimesters
+  ['trim-1','trim-2','trim-3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('active-trim');
+    el.querySelector('.t-badge') && el.querySelector('.t-badge').remove();
+  });
+  const activeTrimEl = document.getElementById('trim-' + trimester);
+  activeTrimEl.classList.add('active-trim');
+  const badge = document.createElement('div');
+  badge.className = 't-badge'; badge.textContent = '← Estás aquí';
+  activeTrimEl.appendChild(badge);
+
+  // Baby size
+  const baby = getBabyInfo(weeksPreg);
+  document.getElementById('baby-emoji').textContent = baby.e;
+  document.getElementById('baby-week-label').textContent = `Semana ${weeksPreg}`;
+  document.getElementById('baby-desc').textContent = `Tu bebé tiene el tamaño de: ${baby.d}`;
+  document.getElementById('baby-size-desc').textContent = `Tamaño aproximado: ${baby.s}`;
+
+  // Key dates
+  const fmt = d => `<strong>${fmtShort(d)}</strong>`;
+  document.getElementById('kd-start').innerHTML = fmt(lmp);
+  document.getElementById('kd-eco1').innerHTML = `${fmt(addWeeks(lmp, 11))} – ${fmt(addWeeks(lmp, 14))}`;
+  document.getElementById('kd-t2').innerHTML = fmt(addWeeks(lmp, 14));
+  document.getElementById('kd-morfo').innerHTML = fmt(addWeeks(lmp, 20));
+  document.getElementById('kd-t3').innerHTML = fmt(addWeeks(lmp, 28));
+  document.getElementById('kd-term').innerHTML = fmt(addWeeks(lmp, 37));
+  document.getElementById('kd-due').innerHTML = fmt(dueDate);
+
+  // Tip
+  document.getElementById('tip-box').innerHTML =
+    `<strong>💡 Consejo del ${trimester}er trimestre:</strong> ${TIPS[trimester - 1]}`;
+
+  // Show results
+  const resEl = document.getElementById('results');
+  resEl.classList.add('show');
+  setTimeout(() => resEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+</script>
+</body>
+</html>
